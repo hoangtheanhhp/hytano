@@ -1,0 +1,79 @@
+name: CI — PR Quality & Infra Audit
+
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: ci-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-quality:
+    name: Web Typecheck & Cloudflare Pages Static Export
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --include=dev --no-audit --no-fund
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Build Static Export & _redirects (Preview noindex)
+        env:
+          NEXT_PUBLIC_SITE_URL: https://preview.hytano.pages.dev
+          NEXT_PUBLIC_POCKETBASE_URL: ${{ vars.PROD_POCKETBASE_URL || 'http://localhost:3115' }}
+          NEXT_PUBLIC_MEALIE_URL: ${{ vars.PROD_MEALIE_URL || 'http://localhost:3116' }}
+          NEXT_PUBLIC_NOINDEX: "true"
+        run: |
+          npm run pages:build
+          test -f out/index.html
+          test -f out/do-dung.html
+          test -f out/kenh.html
+          test -f out/phan-mem.html
+          test -f out/lab.html
+          test -f out/am-thuc.html
+          test -f out/gioi-thieu.html
+          test -f out/icon.svg
+          test -f out/opengraph-image
+          test -f out/_redirects
+          test -f out/sitemap.xml
+          test -f out/robots.txt
+          test -f out/llms.txt
+
+  infra-audit:
+    name: Docker Compose Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Render compose JSON without secret interpolation
+        working-directory: infra
+        run: |
+          cp .env.example .env
+          docker compose config --no-interpolate --format json > compose.json
+
+      - name: Run compose_audit.py (--fail-on medium)
+        run: |
+          python3 -P skills/docker-compose-config-auditor/scripts/compose_audit.py \
+            infra/compose.json \
+            --format text \
+            --fail-on medium

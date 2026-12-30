@@ -1,0 +1,274 @@
+name: hytano-local
+
+# =============================================================================
+# DOCKER COMPOSE LOCAL — Chay full he sinh thai HYTANO tren may ca nhan
+#
+# Che do 1 (Mac dinh - nhanh gon): Web production standalone + PocketBase Admin
+#   docker compose -f docker-compose.local.yml --env-file .env.local.docker up --build
+#
+# Che do 2 (Code hot-reload): Web dev (:3112) + PocketBase Admin (:3115)
+#   docker compose -f docker-compose.local.yml --env-file .env.local.docker --profile dev up web-dev pocketbase
+#
+# Che do 3 (Full he sinh thai): Web (:3110) + PocketBase (:3115) + Mealie (:3116) + Umami (:3111)
+#   docker compose -f docker-compose.local.yml --env-file .env.local.docker --profile full up --build
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. Frontend Next.js (Production Standalone Build) -> http://${LAN_BIND_IP:-192.168.1.21}:${WEB_HOST_PORT:-3110}
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_SITE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${WEB_HOST_PORT:-3110}
+        NEXT_PUBLIC_POCKETBASE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${POCKETBASE_HOST_PORT:-3115}
+        NEXT_PUBLIC_MEALIE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${MEALIE_HOST_PORT:-3116}
+        NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
+        NEXT_PUBLIC_UMAMI_SRC: http://${LAN_BIND_IP:-192.168.1.21}:${UMAMI_HOST_PORT:-3111}/script.js
+        NEXT_PUBLIC_NOINDEX: "true"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      POCKETBASE_INTERNAL_URL: http://pocketbase:8090
+      NEXT_PUBLIC_SITE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${WEB_HOST_PORT:-3110}
+      NEXT_PUBLIC_POCKETBASE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${POCKETBASE_HOST_PORT:-3115}
+      NEXT_PUBLIC_MEALIE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${MEALIE_HOST_PORT:-3116}
+      NEXT_PUBLIC_NOINDEX: "true"
+    ports:
+      - "${LAN_BIND_IP:-192.168.1.21}:${WEB_HOST_PORT:-3110}:3000"
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - hytano-local-net
+
+  # ---------------------------------------------------------------------------
+  # 2. Frontend Next.js (Dev Hot-Reload, profile: dev) -> http://${LAN_BIND_IP:-192.168.1.21}:${WEB_DEV_HOST_PORT:-3112}
+  # ---------------------------------------------------------------------------
+  web-dev:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      target: dev
+    profiles: ["dev"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      WATCHPACK_POLLING: "true"
+      POCKETBASE_INTERNAL_URL: http://pocketbase:8090
+      NEXT_PUBLIC_SITE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${WEB_DEV_HOST_PORT:-3112}
+      NEXT_PUBLIC_POCKETBASE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${POCKETBASE_HOST_PORT:-3115}
+      NEXT_PUBLIC_MEALIE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${MEALIE_HOST_PORT:-3116}
+      NEXT_PUBLIC_NOINDEX: "true"
+    ports:
+      - "${LAN_BIND_IP:-192.168.1.21}:${WEB_DEV_HOST_PORT:-3112}:3000"
+    volumes:
+      - ./web:/app
+      - web-dev-node-modules:/app/node_modules
+      - web-dev-next-cache:/app/.next
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - hytano-local-net
+
+  # ---------------------------------------------------------------------------
+  # 3. PocketBase Admin & API -> http://${LAN_BIND_IP:-192.168.1.21}:${POCKETBASE_HOST_PORT:-3115}/_/
+  # ---------------------------------------------------------------------------
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:${POCKETBASE_TAG}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - --encryptionEnv
+      - PB_ENCRYPTION_KEY
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      PB_ENCRYPTION_KEY: ${PB_ENCRYPTION_KEY}
+    ports:
+      - "${LAN_BIND_IP:-192.168.1.21}:${POCKETBASE_HOST_PORT:-3115}:8090"
+    volumes:
+      - ./local-data/pocketbase/pb_data:/pb_data
+      - ./local-data/pocketbase/pb_public:/pb_public
+      - ./local-data/pocketbase/pb_hooks:/pb_hooks
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8090/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - hytano-local-net
+
+  # ---------------------------------------------------------------------------
+  # 4. Mealie Recipe App (profile: full) -> http://${LAN_BIND_IP:-192.168.1.21}:${MEALIE_HOST_PORT:-3116}
+  # ---------------------------------------------------------------------------
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:${MEALIE_TAG}
+    profiles: ["full"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${LAN_BIND_IP:-192.168.1.21}:${MEALIE_HOST_PORT:-3116}:9000"
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    environment:
+      ALLOW_SIGNUP: "false"
+      PUID: 1000
+      PGID: 1000
+      TZ: Asia/Ho_Chi_Minh
+      BASE_URL: http://${LAN_BIND_IP:-192.168.1.21}:${MEALIE_HOST_PORT:-3116}
+      MAX_WORKERS: 1
+      WEB_CONCURRENCY: 1
+    volumes:
+      - ./local-data/mealie:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/api/app/about > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - hytano-local-net
+
+  # ---------------------------------------------------------------------------
+  # 5. Umami Analytics + Postgres (profile: full) -> http://${LAN_BIND_IP:-192.168.1.21}:${UMAMI_HOST_PORT:-3111}
+  # ---------------------------------------------------------------------------
+  umami:
+    image: ghcr.io/umami-software/umami:${UMAMI_TAG}
+    profiles: ["full"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${LAN_BIND_IP:-192.168.1.21}:${UMAMI_HOST_PORT:-3111}:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD}@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET}
+      TZ: Asia/Ho_Chi_Minh
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/heartbeat > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - hytano-local-net
+      - umami-local-internal
+
+  umami-db:
+    image: postgres:16-alpine
+    profiles: ["full"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=50
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./local-data/umami-db:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - umami-local-internal
+
+volumes:
+  web-dev-node-modules:
+  web-dev-next-cache:
+
+networks:
+  hytano-local-net:
+    driver: bridge
+  umami-local-internal:
+    driver: bridge
+    internal: true

@@ -1,0 +1,52 @@
+name: Infra — Audit & Optional Mini PC Sync
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "infra/**"
+      - ".github/workflows/deploy-infra.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-infra-minipc
+  cancel-in-progress: false
+
+jobs:
+  audit-compose:
+    name: Audit infra/docker-compose.yml
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate & Audit Compose Config
+        run: |
+          cp infra/.env.example infra/.env
+          docker compose -f infra/docker-compose.yml config --no-interpolate --format json > infra/compose.json
+          python3 -P skills/docker-compose-config-auditor/scripts/compose_audit.py \
+            infra/compose.json \
+            --format text \
+            --fail-on medium
+
+  sync-minipc:
+    name: Sync Mini PC Self-Host Stack (Self-Hosted Runner)
+    needs: audit-compose
+    # Bat khi ban da cai GitHub Self-Hosted Runner tren Proxmox/Mini PC va tao bien ENABLE_MINIPC_CD=true
+    if: ${{ vars.ENABLE_MINIPC_CD == 'true' }}
+    runs-on: [self-hosted, linux, hytano-minipc]
+    steps:
+      - name: Pull latest infra & restart updated services
+        run: |
+          set -euo pipefail
+          cd "${MINIPC_REPO_DIR:-/opt/hytano}"
+          git fetch origin main
+          git reset --hard origin/main
+          cd infra
+          docker compose config --no-interpolate > /dev/null
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker compose ps

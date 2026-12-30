@@ -1,0 +1,22 @@
+---
+description: HYTANO Washi Editorial UI Taste Rules (Anti-AI-Slop Design System)
+globs: ["web/src/**/*.tsx", "web/src/**/*.css", "web/tailwind.config.ts"]
+---
+
+# HYTANO — Washi Editorial UI Taste Guidelines
+
+1. **Color Discipline (60/30/10):**
+   - Base paper: `bg-washi-100` (#F6F2EA) and `bg-washi-50` (#FBF9F5). NEVER use pure `#FFFFFF` or pitch-black `#000000`.
+   - Ink text: `text-sumi-900` (#1D1B18) for headings, `text-sumi-700` (#423E38) for body, `text-sumi-500` (#756F65) for metadata.
+   - Vermilion accent (`shuiro` #B83B2A): Strictly < 10% of viewport (CTAs, Hanko stamp, section numbers).
+   - Secondary semantic tones: `matcha` (#4F644A) for culinary/home, `ai` (#2E435A) for DIY/tech/self-host.
+   - **FORBIDDEN:** Purple/blue SaaS gradients, glassmorphism blur cards, neon glow shadows, generic AI hero blobs, emoji spam in headings.
+
+2. **Typography & Rhythm:**
+   - Headings: `font-serif` (Newsreader, medium weight 500, tight tracking).
+   - Body: `font-sans` (Be Vietnam Pro, clean Vietnamese diacritics, max-w-reading 68ch).
+   - Metadata/prices/tags/URLs: `font-mono` (JetBrains Mono, uppercase tracking).
+
+3. **Surfaces & Borders:**
+   - Prefer crisp 1px hairline borders (`border-washi-300`) and horizontal `.editorial-rule` dividers over drop shadows.
+   - Keep border-radius subtle (`2px`–`4px`), like printed Japanese magazines (*Casa BRUTUS*, *Kinfolk*). Never use `rounded-2xl` / `rounded-3xl` bubbles on cards.

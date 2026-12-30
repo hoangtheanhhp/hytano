@@ -1,0 +1,157 @@
+[
+  {
+    "name": "affiliate_products",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "name", "type": "text", "required": true },
+      {
+        "name": "category",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["yen-gia-dung", "anh-diy-tech", "phim-nhat-sach"]
+      },
+      { "name": "price_label", "type": "text", "required": true },
+      { "name": "short_review", "type": "text", "required": true },
+      { "name": "shopee_url", "type": "url", "required": true },
+      { "name": "short_slug", "type": "text", "required": false },
+      { "name": "badge", "type": "text", "required": false },
+      { "name": "thumbnail", "type": "file", "required": false, "maxSelect": 1 },
+      { "name": "sort_order", "type": "number", "required": false },
+      { "name": "published", "type": "bool", "required": false }
+    ]
+  },
+  {
+    "name": "social_channels",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "brand", "type": "text", "required": true },
+      {
+        "name": "platform",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["TikTok", "YouTube", "Facebook Page", "Facebook Group", "Instagram", "Threads", "Shopee Video"]
+      },
+      { "name": "handle", "type": "text", "required": true },
+      { "name": "description", "type": "text", "required": true },
+      { "name": "url", "type": "url", "required": true },
+      { "name": "sort_order", "type": "number", "required": false },
+      { "name": "published", "type": "bool", "required": false }
+    ]
+  },
+  {
+    "name": "software_referrals",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "name", "type": "text", "required": true },
+      {
+        "name": "category",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["Self-Host", "Cloud / VPS", "AI & Content", "Tài chính / Tiện ích"]
+      },
+      { "name": "perk", "type": "text", "required": true },
+      { "name": "why_we_use_it", "type": "text", "required": true },
+      { "name": "referral_url", "type": "url", "required": true },
+      { "name": "short_slug", "type": "text", "required": false },
+      { "name": "sort_order", "type": "number", "required": false },
+      { "name": "published", "type": "bool", "required": false }
+    ]
+  },
+  {
+    "name": "food_articles",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "slug", "type": "text", "required": true },
+      { "name": "title", "type": "text", "required": true },
+      { "name": "published_date", "type": "text", "required": true },
+      { "name": "tag", "type": "text", "required": true },
+      { "name": "excerpt", "type": "text", "required": true },
+      { "name": "content", "type": "editor", "required": false },
+      { "name": "mealie_recipe_url", "type": "url", "required": false },
+      { "name": "cover", "type": "file", "required": false, "maxSelect": 1 },
+      { "name": "published", "type": "bool", "required": false }
+    ]
+  },
+  {
+    "name": "short_links",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "slug", "type": "text", "required": true },
+      { "name": "target_url", "type": "url", "required": true },
+      { "name": "label", "type": "text", "required": true },
+      {
+        "name": "category",
+        "type": "select",
+        "required": false,
+        "maxSelect": 1,
+        "values": ["shopee-aff", "software-ref", "channel", "community", "other"]
+      },
+      { "name": "sort_order", "type": "number", "required": false },
+      { "name": "published", "type": "bool", "required": false }
+    ]
+  },
+  {
+    "name": "lab_guides",
+    "type": "base",
+    "listRule": "published = true",
+    "viewRule": "published = true",
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      { "name": "slug", "type": "text", "required": true },
+      { "name": "title", "type": "text", "required": true },
+      {
+        "name": "category",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["DIY Gia Đình", "Self-Host / Proxmox", "Nội Địa Trung"]
+      },
+      {
+        "name": "difficulty",
+        "type": "select",
+        "required": true,
+        "maxSelect": 1,
+        "values": ["Dễ (30 phút)", "Trung bình (1 giờ)", "Nâng cao"]
+      },
+      { "name": "estimated_savings", "type": "text", "required": false },
+      { "name": "published_date", "type": "text", "required": true },
+      { "name": "summary", "type": "text", "required": true },
+      { "name": "tools_needed", "type": "text", "required": false },
+      { "name": "steps_json", "type": "json", "required": false },
+      { "name": "related_short_slug", "type": "text", "required": false },
+      { "name": "related_product_label", "type": "text", "required": false },
+      { "name": "sort_order", "type": "number", "required": false },
+      { "name": "published", "type": "bool", "required": false }
+    ]
+  }
+]

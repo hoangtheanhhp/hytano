@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #F6F2EA;
+    color: #1D1B18;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-washi-100 text-sumi-700 font-sans relative;
+  }
+
+  ::selection {
+    background-color: #F5E5E2;
+    color: #1D1B18;
+  }
+}
+
+/* Lop hat giay Washi cuc nhe (khong gay roi mat, tao chat in an thu cong) */
+.washi-grain {
+  background-image: radial-gradient(rgba(29, 27, 24, 0.035) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+}
+
+/* Duong ke hairline dac trung tap chi Nhat (Casa BRUTUS / Kinfolk) */
+.editorial-rule {
+  @apply border-t border-washi-300;
+}
+
+/* Nhan con dau Hanko do son */
+.hanko-stamp {
+  @apply inline-flex items-center justify-center border border-shuiro text-shuiro font-serif tracking-wider select-none;
+}

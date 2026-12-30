@@ -1,0 +1,26 @@
+# Copy file nay thanh .gitignore o thu muc goc truoc khi git init / git add
+# Dependencies & Next.js build outputs
+node_modules/
+web/.next/
+web/out/
+web/public/_redirects
+.vercel/
+.wrangler/
+
+# Secrets & local environment files
+.env
+.env.*
+infra/.env
+!*.example
+
+# Runtime self-host & local test databases
+infra/data/
+infra/backups/
+infra/compose.json
+local-data/
+
+# Local AI agent metadata & OS artifacts
+.agents/
+.DS_Store
+Thumbs.db
+*.log

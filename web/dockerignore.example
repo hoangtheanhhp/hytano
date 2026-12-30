@@ -1,0 +1,13 @@
+# Copy file nay thanh web/.dockerignore de giam kich thuoc build context Docker
+node_modules
+.next
+out
+.git
+.gitignore
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+*.log
+.DS_Store
+README.md

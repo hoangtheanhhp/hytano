@@ -1,0 +1,16 @@
+# HYTANO — Hệ sinh thái gia đình Anh & Yến
+
+> Trang thông tin chính thức của gia đình Hoàng Thế Anh & Hoàng Thị Yến (Hải Phòng, Việt Nam). Chuyên chia sẻ đồ dùng gia dụng & DIY đã kiểm chứng thực tế, tài liệu kỹ thuật tự lắp đặt & self-host, danh bạ kênh nội dung, phần mềm đang sử dụng và nhật ký ẩm thực gia đình.
+
+## Các chuyên mục chính
+- `/`: Trang chủ tổng quan hệ sinh thái HYTANO.
+- `/do-dung`: Danh sách sản phẩm Shopee Affiliate thực tế (chia 3 nhóm: Yến Gia Dụng, Anh DIY & Tech, Sách & Phim Nhật).
+- `/kenh`: Danh bạ xác thực các kênh mạng xã hội & Fanpage (HYTANO • Thế Anh IT `@hytanolab`, Yến Mua Đồ `@yenmuado`, Sau 9 Giờ Nhật `@sau9gionhat`, Group Trong Hẻm Dorama, `@hytano.home`).
+- `/phan-mem`: Phần mềm, dịch vụ Cloud/VPS và công cụ self-host gia đình đang dùng & giới thiệu.
+- `/lab`: Sổ tay kỹ thuật HYTANO Lab — hướng dẫn DIY lắp đặt thiết bị gia đình và tự host homelab (Proxmox, Docker, Cloudflare Tunnel).
+- `/am-thuc`: Nhật ký quán ngon Hải Phòng và bữa cơm gia đình, liên kết sang sổ công thức nấu ăn Mealie tự host.
+- `/gioi-thieu`: Câu chuyện gia đình Anh & Yến, kiến trúc 4 nhánh thương hiệu, nguyên tắc minh bạch Affiliate/AI và thông tin liên hệ hợp tác.
+
+## Nguyên tắc nội dung & minh bạch
+- Chỉ liệt kê sản phẩm và công cụ gia đình trực tiếp sử dụng, tự lắp đặt hoặc kiểm chứng.
+- Công khai minh bạch liên kết Affiliate, Referral và các link rút gọn `/go/*`.

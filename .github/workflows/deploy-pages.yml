@@ -1,0 +1,96 @@
+name: Deploy — Cloudflare Pages (Production)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "web/**"
+      - ".github/workflows/deploy-pages.yml"
+  repository_dispatch:
+    types: [pocketbase-content-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-pages-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build Static Export & Publish to Cloudflare Pages
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci --include=dev --no-audit --no-fund
+
+      - name: TypeScript typecheck
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Generate /go/* _redirects & Build Static Export (web/out)
+        working-directory: web
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.PROD_SITE_URL || 'https://hytano.com' }}
+          NEXT_PUBLIC_POCKETBASE_URL: ${{ vars.PROD_POCKETBASE_URL || 'https://api.hytano.com' }}
+          NEXT_PUBLIC_MEALIE_URL: ${{ vars.PROD_MEALIE_URL || 'https://bep.hytano.com' }}
+          NEXT_PUBLIC_UMAMI_SRC: ${{ vars.PROD_UMAMI_SRC || 'https://stats.hytano.com/script.js' }}
+          NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PROD_UMAMI_WEBSITE_ID }}
+          NEXT_PUBLIC_NOINDEX: "false"
+        run: |
+          npm run pages:build
+          test -f out/index.html
+          test -f out/_redirects
+          head -n 20 out/_redirects
+
+      - name: Check Cloudflare Pages Secrets
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.CLOUDFLARE_ACCOUNT_ID == '' }}
+        run: |
+          echo "::warning::Thieu CLOUDFLARE_API_TOKEN hoac CLOUDFLARE_ACCOUNT_ID trong GitHub Secrets (Environment 'production' hoac Repository Secrets) — bo qua buoc deploy len Cloudflare Pages."
+
+      - name: Deploy Static Export to Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web/out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'hytano-web' }} --branch=main
+
+      - name: Post-Deploy Smoke Test (HTTP 200, /go 302 & No Accidental noindex)
+        if: ${{ vars.PROD_SITE_URL != '' }}
+        env:
+          SITE_URL: ${{ vars.PROD_SITE_URL }}
+        run: |
+          for path in "/" "/do-dung" "/kenh" "/phan-mem" "/lab" "/am-thuc" "/gioi-thieu" "/sitemap.xml" "/robots.txt" "/llms.txt"; do
+            code=$(curl -sS -o /tmp/page.out -w "%{http_code}" "${SITE_URL}${path}")
+            echo "GET ${path} -> HTTP ${code}"
+            if [ "${code}" -ne 200 ]; then
+              echo "Smoke test failed on ${path}"
+              exit 1
+            fi
+          done
+          go_code=$(curl -sS -o /dev/null -w "%{http_code}" "${SITE_URL}/go/karofi-u50k")
+          echo "GET /go/karofi-u50k -> HTTP ${go_code}"
+          if [ "${go_code}" -ne 302 ] && [ "${go_code}" -ne 200 ]; then
+            echo "Short link smoke test failed"
+            exit 1
+          fi
+          home_html=$(curl -sS "${SITE_URL}/")
+          if echo "${home_html}" | grep -qi 'content="noindex'; then
+            echo "ERROR: Production homepage contains noindex!"
+            exit 1
+          fi

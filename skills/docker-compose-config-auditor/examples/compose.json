@@ -1,0 +1,82 @@
+{
+  "name": "lanternbooks",
+  "services": {
+    "web": {
+      "build": ".",
+      "image": "lanternbooks/web",
+      "ports": [
+        "8080:3000"
+      ],
+      "environment": {
+        "DATABASE_URL": "postgres://shop:${POSTGRES_PASSWORD}@db:5432/shop",
+        "SESSION_SECRET": "change-me-please-7f3a",
+        "STRIPE_API_KEY": "${STRIPE_API_KEY}"
+      },
+      "depends_on": [
+        "db",
+        "cache"
+      ],
+      "restart": "unless-stopped"
+    },
+    "worker": {
+      "image": "lanternbooks/worker:2.3.1",
+      "command": [
+        "node",
+        "worker.js"
+      ],
+      "environment": [
+        "DATABASE_URL=postgres://shop:${POSTGRES_PASSWORD}@db:5432/shop",
+        "SMTP_PASSWORD=Winter2026!"
+      ],
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "db": {
+      "image": "postgres:latest",
+      "container_name": "shop-db",
+      "ports": [
+        "5432:5432"
+      ],
+      "environment": {
+        "POSTGRES_USER": "shop",
+        "POSTGRES_PASSWORD": "${POSTGRES_PASSWORD}"
+      },
+      "volumes": [
+        "pgdata:/var/lib/postgresql/data"
+      ]
+    },
+    "cache": {
+      "image": "redis",
+      "ports": [
+        "6379:6379"
+      ]
+    },
+    "adminer": {
+      "image": "adminer",
+      "ports": [
+        "8080:8080"
+      ]
+    },
+    "updater": {
+      "image": "containrrr/watchtower:1.7.1",
+      "volumes": [
+        "/var/run/docker.sock:/var/run/docker.sock"
+      ],
+      "restart": "unless-stopped"
+    },
+    "backup": {
+      "image": "lanternbooks/pg-backup:1.0.4",
+      "volumes": [
+        "/:/host",
+        "backups:/backups"
+      ],
+      "network_mode": "host"
+    }
+  },
+  "volumes": {
+    "pgdata": null
+  }
+}
