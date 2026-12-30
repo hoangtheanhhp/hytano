@@ -11,6 +11,9 @@
     "pages:build": "node scripts/build-pages.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource/be-vietnam-pro": "^6.0.1",
     "lucide-react": "^0.468.0",
     "next": "^15.1.0",
     "pocketbase": "^0.23.0",

@@ -1,32 +1,15 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Newsreader, Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SITE_URL } from "@/lib/pocketbase";
-
-const newsreader = Newsreader({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 const IS_NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "true";
 
@@ -87,10 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="vi"
-      className={`${newsreader.variable} ${beVietnamPro.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="vi">
       <body className="min-h-screen flex flex-col washi-grain">
         <script
           type="application/ld+json"

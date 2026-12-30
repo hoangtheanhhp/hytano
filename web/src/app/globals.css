@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-serif: "Newsreader Variable";
+    --font-sans: "Be Vietnam Pro";
+    --font-mono: "JetBrains Mono Variable";
+  }
+
   html {
     background-color: #F6F2EA;
     color: #1D1B18;
